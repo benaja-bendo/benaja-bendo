@@ -148,7 +148,7 @@ export const EXPERIENCES: Etape[] = [
       {
         id: 'infraone-nyota',
         texte:
-          'Nyota IT : projet d’appli de commande de repas, un peu comme Uber Eats (Xamarin, Laravel, Angular).',
+          'Nyota IT : projet d’appli de commande de repas, un peu comme Uber Eats (Xamarin, Laravel, .NET, Angular).',
       },
     ],
   },
@@ -272,7 +272,7 @@ export const PROJETS: Projet[] = [
   },
   {
     id: 'trouve-ton-profil',
-    quand: 'Depuis 2026',
+    quand: 'Depuis janv. 2025',
     quoi: 'Trouve Ton Profil : trouver le bon professionnel près de chez soi, au Congo',
     ou: 'Collaborateur technique, développeur fullstack · fondateur et lead dev : Styve Lioumba',
     liens: [{ label: 'trouve-ton-profil.com', url: 'https://trouve-ton-profil.com' }],

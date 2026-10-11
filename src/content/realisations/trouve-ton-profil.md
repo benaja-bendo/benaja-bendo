@@ -2,7 +2,7 @@
 nom: "Trouve Ton Profil"
 resume: "Une plateforme gratuite pour trouver un professionnel au Congo, du bâtiment à la formation. J’y participe comme collaborateur technique, aux côtés de son fondateur."
 statut: "production"
-periode: "Depuis 2026"
+periode: "Depuis janvier 2025"
 role: "Collaborateur technique, développeur fullstack. Le fondateur, Styve Lioumba, pilote le produit et l’architecture"
 stack: ["Angular", "TypeScript"]
 domaines: ["Web"]
@@ -20,7 +20,7 @@ preuves:
 enseignement: "Sur Mibeko, c’est moi qui fais les choix techniques. Ici, c’est Styve qui pilote le produit et l’architecture, et je développe dans ce cadre."
 type: "avec-autres"
 ordre: 2
-maj: 2026-09-30
+maj: 2026-10-11
 ---
 
 Trouve Ton Profil est une plateforme de mise en relation pour trouver un
