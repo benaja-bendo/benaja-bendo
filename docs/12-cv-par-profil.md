@@ -24,6 +24,7 @@ Des **pages statiques générées au build**, une par profil technique :
 | `/cv` | Le CV général : toutes les compétences, sans accent | oui | oui (navigation) |
 | `/cv/java-spring` | Offres Java / Spring Boot | non | non |
 | `/cv/devops` | Offres orientées livraison et exploitation | non | non |
+| `/cv/java-angular` | Offres fullstack Java / Angular (ajouté le 11/10/2026) | non | non |
 
 Les approches écartées, et pourquoi :
 

@@ -200,6 +200,40 @@ export const PROFILS: ProfilCV[] = [
     description: `CV de Bénaja Bendo-Matondo, développeur fullstack confirmé avec 6 ans d’expérience, orienté DevOps : CI/CD GitHub Actions, Docker, Ansible, OpenShift, tests automatisés.`,
     nomImpression: 'CV-Benaja-Bendo-Matondo-Developpeur-Fullstack-DevOps',
   },
+  {
+    // Ajouté le 11/10/2026 : les offres « fullstack Java / Angular » sont
+    // nombreuses, et la version Java masquait le seul point récent en
+    // Angular. Même base que java-spring, Angular rendu visible.
+    slug: 'java-angular',
+    role: 'Développeur fullstack confirmé, Java / Spring Boot et Angular',
+    enTete: [['Java', 'Spring Boot'], ['Angular', 'TypeScript'], ['API REST'], ['OpenShift (Kubernetes)'], ['Docker']],
+    accroche:
+      'Développeur fullstack confirmé avec 6 ans d’expérience. J’ai passé trois ans chez Capgemini, principalement en Java / Spring Boot&nbsp;: microservices pour les finances publiques (AIFE), puis refonte d’un service de collecte pour France Travail qui a ramené un cycle concernant plus de 400 collaborateurs d’environ 10 jours à 48 heures. Côté front, je travaille en Angular / TypeScript sur Trouve Ton Profil, et avant au Congo sur Nyota IT. J’ai aussi créé Mibeko, un SaaS juridique en production, dont je gère les tests, la mise en ligne automatique et les serveurs.',
+    prioritaires: ['ft-refonte', 'aife-microservices', 'ft-pilotage', 'ttp-contribution', 'mibeko-stack', 'mibeko-production'],
+    // Trouve Ton Profil passe avant La Grenaille : c'est lui qui porte Angular.
+    projets: ['mibeko', 'trouve-ton-profil', 'la-grenaille'],
+    masques: [
+      'mibeko-livraison-web',
+      'mibeko-livraison-mobile',
+      'mibeko-tests',
+      'mibeko-ia-agentique',
+      'mibeko-organisation',
+      'mibeko-mesure',
+      'mibeko-ingestion',
+      'mibeko-recherche',
+      'mibeko-assistant',
+      // Power BI n'est pas le sujet de ce profil, et sa place sert à Angular.
+      'ft-decisionnel',
+      'infraone-logiciels-metier',
+      'grenaille-stack',
+      'grenaille-solution',
+      'ttp-solution',
+    ],
+    groupesStack: ['Back-end', 'Front-end', 'Ops & production', 'Qualité & tests'],
+    titre: 'CV de Bénaja Bendo-Matondo, développeur fullstack Java / Angular',
+    description: `CV de Bénaja Bendo-Matondo, développeur fullstack confirmé avec 6 ans d’expérience : Java / Spring Boot chez Capgemini, Angular / TypeScript, API REST, OpenShift, Docker.`,
+    nomImpression: 'CV-Benaja-Bendo-Matondo-Developpeur-Fullstack-Java-Angular',
+  },
 ];
 
 /** Au-delà, chaque variante de plus est une page de plus à tenir juste. */
