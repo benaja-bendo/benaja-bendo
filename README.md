@@ -1,10 +1,10 @@
 # Bénaja Bendo-Matondo
 
-**Développeur fullstack confirmé, 6 ans d’expérience** · Java / Spring Boot · React / TypeScript
+**Développeur fullstack confirmé, 5 ans en entreprise** · Java / Spring Boot · React / TypeScript
 
 [benaja-bendo.fr](https://www.benaja-bendo.fr) · [LinkedIn](https://www.linkedin.com/in/benaja-bendo) · [contact@benaja-bendo.fr](mailto:contact@benaja-bendo.fr)
 
-Avec six ans d’expérience, je suis aujourd’hui capable de travailler sur des projets
+Avec cinq ans en entreprise, je suis aujourd’hui capable de travailler sur des projets
 complexes et de rendre fiable un produit bancal. J’ai commencé à Pointe-Noire, au Congo,
 puis j’ai passé trois ans chez **Capgemini** à Bordeaux (AIFE, puis France Travail).
 En parallèle, j’ai créé **[Mibeko](https://mibeko.fr)**, une application qui rend le droit
@@ -21,7 +21,7 @@ congolais simple à consulter, en production depuis décembre 2025.
 | **Mobile** | Kotlin Multiplatform · Flutter |
 | **Données & IA** | PostgreSQL · pgvector · recherche plein texte et trigrammes · RAG sourcé · OCR · Power BI |
 | **Qualité** | JUnit · TDD · tests d’intégration · revues de code |
-| **Ops** | Git · Maven · Docker · Ansible · Traefik · GitHub Actions · OpenShift (Kubernetes) · Kafka · AWS · Linux (VPS) |
+| **Ops** | Git · Maven · Docker · Ansible · Traefik · GitHub Actions · Kafka · AWS · Linux (VPS) |
 | **Méthodes** | SAFe · Scrum · PI planning · RGPD et sécurité applicative |
 
 Pas de niveau ni d’étoiles : chaque ligne vient d’un projet livré ou d’une mission, et la
@@ -46,7 +46,7 @@ l'assistant IA **cite l'article de loi exact d'où vient chaque réponse**.
 
 - **Capgemini**, Bordeaux · *2023 → 2026, stage puis alternance*
   **France Travail** : refonte de deux applications fragiles en un seul service Spring Boot,
-  déployé sur OpenShift. Le cycle de collecte, qui concernait **plus de 400 collaborateurs,
+  mis en production sur une machine virtuelle avec Docker. Le cycle de collecte, qui concernait **plus de 400 collaborateurs,
   est passé d’environ 10 jours à 48 heures**. J’ai aussi conçu les tableaux de bord Power BI
   utilisés tous les jours par les managers.
   **AIFE** (finances publiques) : microservices Java / Spring Boot, dans une équipe backend

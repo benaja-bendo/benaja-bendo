@@ -83,7 +83,7 @@ for (const m of ts.matchAll(/'([a-z0-9-]+)':\s*\{\s*titre:\s*"([^"]*)",\s*path:\
 const SELECTION = [
   'java', 'spring-boot', 'laravel', 'python',
   'postgresql',
-  'docker', 'openshift', 'ansible', 'github-actions', 'linux',
+  'docker', 'ansible', 'github-actions', 'linux',
   'typescript', 'react',
   'kotlin',
 ];

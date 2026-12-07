@@ -17,7 +17,7 @@
  *
  * Contrôles exécutés à chaque build par `resoudreProfil()` — une erreur arrête
  * le build (`astro build` ne vérifie pas les types, d'où ces contrôles-ci) :
- *  - tout identifiant cité (point, projet, groupe de stack) existe ;
+ *  - tout identifiant cité (point, projet, compétence) existe ;
  *  - toute techno de l'en-tête existe dans stack.ts ET se lit en toutes
  *    lettres dans un point affiché par CETTE version : pas de techno en
  *    vitrine sans preuve sur la même page ;
@@ -32,7 +32,7 @@
  * Mode d'emploi complet : docs/12-cv-par-profil.md.
  */
 import { EXPERIENCES, PROJETS, type Etape, type Point, type Projet } from './parcours';
-import { STACK, nomsTechnos, stackOrdonnee, type GroupeStack } from './stack';
+import { STACK, nomsTechnos, type Techno } from './stack';
 
 export interface ProfilCV {
   /** Segment d'URL : /cv/<slug>. Absent = le CV général, servi sur /cv. */
@@ -41,9 +41,8 @@ export interface ProfilCV {
   role: string;
   /**
    * La ligne de stack sous l'intitulé. Chaque sous-liste est jointe par « / »,
-   * les sous-listes par « · ». Ces mêmes technos passent en tête de leur
-   * groupe dans « Compétences techniques », sans autre mise en évidence : le
-   * surlignage a été retiré le 24/09/2026, il donnait à lire une hiérarchie
+   * les sous-listes par « · ». Elle n'est reprise nulle part en surbrillance :
+   * le surlignage a été retiré le 24/09/2026, il donnait à lire une hiérarchie
    * de compétences plutôt qu'une liste à plat.
    */
   enTete: string[][];
@@ -56,12 +55,17 @@ export interface ProfilCV {
   projetsEnPremier?: boolean;
   /** Points remontés en tête de LEUR expérience ou projet, dans cet ordre. */
   prioritaires?: string[];
-  /** Points retirés de cette version — pertinence, ou tenue en deux pages. */
+  /** Points retirés de cette version — pertinence, ou tenue sur une page. */
   masques?: string[];
   /** Ordre des projets (identifiants de PROJETS). Absent = ordre naturel. */
   projets?: string[];
-  /** Groupes de stack à placer en tête (titres de stack.ts). */
-  groupesStack?: string[];
+  /**
+   * Les compétences de cette version : quelques lignes, chaque nom tiré de
+   * stack.ts. Un profil choisit et ordonne, il n'ajoute jamais une techno (le
+   * build s'arrête sur un nom inconnu). Depuis le 30/11/2026 le CV tient sur
+   * une page : la liste complète vit sur le site, pas sur la feuille.
+   */
+  competences: { titre: string; technos: string[] }[];
   /** <title> de la page — repris par l'aperçu de lien. */
   titre: string;
   description: string;
@@ -73,165 +77,129 @@ export interface ProfilCV {
   nomImpression: string;
 }
 
+/** Compétences communes aux versions orientées Java. */
+const COMPETENCES_JAVA: ProfilCV['competences'] = [
+  {
+    titre: 'Back-end',
+    technos: ['Java', 'Spring Boot', 'API REST', 'Microservices', 'Kafka', 'SQL', 'PostgreSQL'],
+  },
+  { titre: 'Front-end', technos: ['Angular', 'React', 'TypeScript'] },
+  {
+    titre: 'Tests et livraison',
+    technos: ['JUnit', 'Mockito', 'Docker', 'GitHub Actions', 'Jenkins', 'GitLab', 'Linux', 'AWS'],
+  },
+  { titre: 'Méthodes', technos: ['SAFe', 'Scrum', 'PI planning', 'Revues de code'] },
+];
+
+/**
+ * Points écartés des versions orientées Java : le détail d'un projet que sa
+ * ligne de résumé couvre déjà. Le CV tient sur une page (30/11/2026) ; le
+ * détail reste à un clic, sur les réalisations liées.
+ */
+const MASQUES_JAVA = [
+  'ft-pilotage',
+  'infraone-logiciels-metier',
+  'mibeko-stack',
+  'mibeko-ingestion',
+  'mibeko-recherche',
+  'mibeko-production',
+  'mibeko-livraison-web',
+  'mibeko-livraison-mobile',
+  'mibeko-tests',
+  'mibeko-ia-agentique',
+  'mibeko-organisation',
+  'mibeko-mesure',
+  'grenaille-solution',
+  'grenaille-stack',
+  'grenaille-client',
+  'ttp-solution',
+];
+
 export const PROFILS: ProfilCV[] = [
   {
-    // Le CV général : toutes les compétences, sans accent particulier.
-    role: 'Développeur fullstack confirmé',
-    enTete: [['Java', 'Spring Boot'], ['React', 'TypeScript'], ['Python'], ['Docker']],
+    // Le CV général, public sur /cv.
+    role: 'Développeur fullstack',
+    enTete: [['Java', 'Spring Boot'], ['Angular'], ['React', 'TypeScript'], ['Docker']],
     accroche:
-      'Développeur fullstack confirmé avec 6 ans d’expérience. J’ai commencé à Pointe-Noire, au Congo, sur des applications web et mobiles, puis j’ai rejoint Capgemini à Bordeaux : Java / Spring Boot pour l’AIFE, puis France Travail, où un processus concernant plus de 400 collaborateurs est passé d’environ 10 jours à 48 heures. En parallèle, j’ai créé Mibeko, un SaaS juridique publié sur iOS et Android, dont je gère toute la technique.',
-    masques: [
-      'mibeko-livraison-web',
-      'mibeko-livraison-mobile',
-      'mibeko-tests',
-      'mibeko-organisation',
-      'mibeko-mesure',
-      // Le point général d'InfraOne (30/09/2026) : InfraChecking et Nyota IT,
-      // qui le suivent, disent la même chose avec des projets nommés.
-      'infraone-logiciels-metier',
-      // Masqués le même jour pour faire place à La Grenaille : sa stack se lit
-      // sur la réalisation liée, Trouve Ton Profil garde la ligne qui dit mon
-      // rôle, la recherche hybride reste dans l'étude Mibeko.
-      'grenaille-stack',
-      'ttp-solution',
-      'mibeko-recherche',
-      'ft-pilotage',
-    ],
-    titre: 'CV de Bénaja Bendo-Matondo, développeur fullstack confirmé',
-    description: `CV de Bénaja Bendo-Matondo, développeur fullstack confirmé avec 6 ans d’expérience. Java / Spring Boot · React / TypeScript · Python · Docker.`,
+      '5 ans en entreprise, dont 3 chez Capgemini en alternance, surtout en Java / Spring Boot pour le secteur public. Résultat marquant&nbsp;: un cycle de collecte ramené d’environ 10 jours à 48 heures pour plus de 400 collaborateurs. J’ai aussi créé Mibeko, un produit juridique en ligne sur le web, iOS et Android.',
+    masques: MASQUES_JAVA,
+    projets: ['mibeko', 'trouve-ton-profil', 'la-grenaille'],
+    competences: COMPETENCES_JAVA,
+    titre: 'CV de Bénaja Bendo-Matondo, développeur fullstack',
+    description: `CV de Bénaja Bendo-Matondo, développeur fullstack : 5 ans en entreprise, dont 3 chez Capgemini. Java / Spring Boot, Angular, React / TypeScript, Docker.`,
     nomImpression: 'CV-Benaja-Bendo-Matondo-Developpeur-Fullstack',
   },
   {
     slug: 'java-spring',
-    role: 'Développeur fullstack confirmé, spécialisé Java / Spring Boot',
-    enTete: [['Java', 'Spring Boot'], ['API REST'], ['PostgreSQL'], ['JUnit'], ['OpenShift (Kubernetes)'], ['Docker']],
+    role: 'Développeur fullstack, spécialisé Java / Spring Boot',
+    enTete: [['Java', 'Spring Boot'], ['API REST'], ['PostgreSQL'], ['JUnit'], ['Docker']],
     accroche:
-      'Développeur fullstack confirmé avec 6 ans d’expérience. Après mes débuts au Congo, en .NET puis en Node.js et Laravel, j’ai passé trois ans chez Capgemini, principalement en Java / Spring Boot&nbsp;: microservices pour les finances publiques (AIFE), puis refonte d’un service de collecte pour France Travail qui a ramené un cycle concernant plus de 400 collaborateurs d’environ 10 jours à 48 heures. En parallèle, j’ai créé Mibeko, un SaaS juridique en production, dont je gère aussi les tests, la mise en ligne automatique et les serveurs.',
-    prioritaires: ['ft-refonte', 'aife-microservices', 'ft-pilotage', 'mibeko-stack', 'mibeko-production'],
-    masques: [
-      'mibeko-livraison-web',
-      'mibeko-livraison-mobile',
-      'mibeko-tests',
-      'mibeko-ia-agentique',
-      'mibeko-organisation',
-      'mibeko-mesure',
-      // Pour tenir en deux pages (revu le 30/09/2026). Le détail reste à un
-      // clic : la rangée de liens sous KabimGroup mène à la réalisation
-      // InfraOne / KabimGroup. .NET reste cité dans le point InfraChecking.
-      'infraone-logiciels-metier',
-      'infraone-nyota',
-      // Pour La Grenaille (24/09/2026) : sa stack Node.js est hors sujet pour
-      // ce profil, le détail d'ingestion Mibeko aussi.
-      'grenaille-stack',
-      'ttp-solution',
-      'mibeko-ingestion',
-      'mibeko-recherche',
-      'grenaille-solution',
-      'ttp-contribution',
-      'mibeko-assistant',
-    ],
-    groupesStack: ['Back-end', 'Qualité & tests', 'Ops & production', 'Données & IA'],
+      '5 ans en entreprise, dont 3 chez Capgemini en alternance, surtout en Java / Spring Boot&nbsp;: microservices pour les finances publiques (AIFE), puis refonte d’un service de collecte pour France Travail, passé d’environ 10 jours à 48 heures pour plus de 400 collaborateurs. J’ai aussi créé Mibeko, un produit juridique en ligne.',
+    masques: MASQUES_JAVA,
+    projets: ['mibeko', 'trouve-ton-profil', 'la-grenaille'],
+    competences: COMPETENCES_JAVA,
     titre: 'CV de Bénaja Bendo-Matondo, développeur fullstack Java / Spring Boot',
-    description: `CV de Bénaja Bendo-Matondo, développeur fullstack confirmé avec 6 ans d’expérience, dont trois en Java / Spring Boot chez Capgemini. API REST, PostgreSQL, JUnit, OpenShift, Docker.`,
+    description: `CV de Bénaja Bendo-Matondo, développeur fullstack : 5 ans en entreprise, dont près de 3 en Java / Spring Boot chez Capgemini. API REST, PostgreSQL, JUnit, Docker.`,
     nomImpression: 'CV-Benaja-Bendo-Matondo-Developpeur-Java-Spring-Boot',
   },
   {
     slug: 'devops',
-    role: 'Développeur fullstack confirmé, orienté DevOps',
-    enTete: [
-      ['Docker'],
-      ['GitHub Actions'],
-      ['Ansible'],
-      ['OpenShift (Kubernetes)'],
-      ['Java', 'Spring Boot'],
-      ['Python', 'FastAPI'],
-      ['React'],
-    ],
+    role: 'Développeur fullstack, orienté DevOps',
+    enTete: [['Docker'], ['GitHub Actions'], ['Ansible'], ['Java', 'Spring Boot'], ['Python', 'FastAPI'], ['React']],
     accroche:
-      'Développeur fullstack confirmé avec 6 ans d’expérience&nbsp;: je livre ce que je construis et je le fais tourner en production. Sur Mibeko, un SaaS juridique que j’ai créé, je gère toute la chaîne : tests automatiques, images Docker, mise en ligne continue sur des serveurs configurés en Ansible, publication des applications sur les stores, mesure d’audience. Chez Capgemini, j’ai refondu en Java / Spring Boot, sur OpenShift, un service qui a ramené un cycle concernant plus de 400 collaborateurs d’environ 10 jours à 48 heures.',
+      '5 ans en entreprise, dont 3 chez Capgemini en alternance. Sur Mibeko, que j’ai créé, je gère les tests, les images Docker, la mise en ligne automatique et les serveurs. Chez Capgemini, un service refondu en Java / Spring Boot a ramené un cycle de collecte d’environ 10 jours à 48 heures.',
     // Mibeko est la preuve de ce profil : c'est là que toute la chaîne de
     // livraison se lit, dépôts publics à l'appui.
     projetsEnPremier: true,
-    prioritaires: [
-      'mibeko-assistant',
-      'mibeko-stack',
-      'mibeko-livraison-web',
-      'mibeko-livraison-mobile',
-      'mibeko-tests',
-      'mibeko-mesure',
-      'ft-refonte',
-      'ft-pilotage',
-      'aviation-ia-aws',
-    ],
-    // Masqués pour tenir en deux pages, du moins pertinent pour ce profil au
-    // plus : le détail d'ingestion et de recherche (couverts par « Stack »),
-    // la ligne « production » (dépliée en livraison web / mobile / tests),
-    // le décisionnel Power BI, la relation client de KabimGroup, et le point
-    // C# d'InfraOne — .NET reste cité chez KabimGroup, sans être mis en avant.
+    projets: ['mibeko', 'la-grenaille', 'trouve-ton-profil'],
     masques: [
+      'ft-pilotage',
+      'ft-decisionnel',
+      'infraone-logiciels-metier',
+      'infraone-nyota',
+      // La ligne « technique » dit la stack en plus court ; le détail des
+      // tests reste dans les compétences et sur la réalisation.
+      'mibeko-stack',
+      'mibeko-tests',
       'mibeko-ingestion',
       'mibeko-recherche',
       'mibeko-production',
-      'ft-decisionnel',
-      'kabim-relation-client',
-      // Masqué le 24/09/2026 : l'en-tête s'est allongé (mobilité nommée ville
-      // par ville, « OpenShift (Kubernetes) ») et la version passait à trois
-      // pages. L'agent IA et le serveur MCP restent dans la stack et dans les
-      // autres versions : c'est le point le moins « DevOps » de Mibeko.
+      'mibeko-livraison-mobile',
       'mibeko-ia-agentique',
-      // Même raison (revu le 30/09/2026) ; la réalisation InfraOne /
-      // KabimGroup, liée sous KabimGroup, garde le détail.
-      'infraone-logiciels-metier',
-      'infraone-nyota',
-      // Pour La Grenaille (24/09/2026) : on garde sa chaîne de livraison et le
-      // travail avec le client, pas la description du produit.
-      'grenaille-solution',
-      'ttp-solution',
       'mibeko-organisation',
-      // Angular n'est pas le sujet de ce profil ; la ligne sous le titre de
-      // Trouve Ton Profil dit toujours mon rôle et avec qui je travaille.
-      'ttp-contribution',
-      // Capgemini garde quatre points : une entrée de quatre points peut se
-      // couper à l'impression (voir global.css), et c'est ce qui lui permet
-      // de commencer en bas de la première page au lieu d'y laisser un blanc.
+      'mibeko-mesure',
+      'grenaille-resume',
+      'grenaille-solution',
+      'grenaille-client',
+      'ttp-solution',
     ],
-    groupesStack: ['Ops & production', 'Qualité & tests', 'Back-end', 'Front-end', 'Données & IA'],
+    competences: [
+      {
+        titre: 'Livraison',
+        technos: ['Docker', 'GitHub Actions', 'Jenkins', 'GitLab', 'Ansible', 'Traefik', 'Linux', 'AWS'],
+      },
+      { titre: 'Back-end', technos: ['Java', 'Spring Boot', 'Python', 'FastAPI', 'PostgreSQL', 'Kafka'] },
+      { titre: 'Front-end', technos: ['React', 'TypeScript', 'Angular'] },
+      { titre: 'Tests', technos: ['JUnit', 'Mockito', 'Pest', 'Vitest', 'pytest'] },
+    ],
     titre: 'CV de Bénaja Bendo-Matondo, développeur fullstack orienté DevOps',
-    description: `CV de Bénaja Bendo-Matondo, développeur fullstack confirmé avec 6 ans d’expérience, orienté DevOps : CI/CD GitHub Actions, Docker, Ansible, OpenShift, tests automatisés.`,
+    description: `CV de Bénaja Bendo-Matondo, développeur fullstack orienté DevOps : CI/CD GitHub Actions, Docker, Ansible, tests automatisés. 5 ans en entreprise.`,
     nomImpression: 'CV-Benaja-Bendo-Matondo-Developpeur-Fullstack-DevOps',
   },
   {
     // Ajouté le 11/10/2026 : les offres « fullstack Java / Angular » sont
     // nombreuses, et la version Java masquait le seul point récent en
-    // Angular. Même base que java-spring, Angular rendu visible.
+    // Angular. C'est la version « une page » validée le 30/11/2026.
     slug: 'java-angular',
-    role: 'Développeur fullstack confirmé, Java / Spring Boot et Angular',
-    enTete: [['Java', 'Spring Boot'], ['Angular', 'TypeScript'], ['API REST'], ['OpenShift (Kubernetes)'], ['Docker']],
+    role: 'Développeur fullstack Java / Spring Boot et Angular',
+    enTete: [['Java', 'Spring Boot'], ['Angular', 'TypeScript'], ['API REST'], ['Docker']],
     accroche:
-      'Développeur fullstack confirmé avec 6 ans d’expérience. J’ai passé trois ans chez Capgemini, principalement en Java / Spring Boot&nbsp;: microservices pour les finances publiques (AIFE), puis refonte d’un service de collecte pour France Travail qui a ramené un cycle concernant plus de 400 collaborateurs d’environ 10 jours à 48 heures. Côté front, je travaille en Angular / TypeScript sur Trouve Ton Profil, et avant au Congo sur Nyota IT. J’ai aussi créé Mibeko, un SaaS juridique en production, dont je gère les tests, la mise en ligne automatique et les serveurs.',
-    prioritaires: ['ft-refonte', 'aife-microservices', 'ft-pilotage', 'ttp-contribution', 'mibeko-stack', 'mibeko-production'],
-    // Trouve Ton Profil passe avant La Grenaille : c'est lui qui porte Angular.
+      '5 ans en entreprise, dont 3 chez Capgemini en alternance, surtout en Java / Spring Boot pour le secteur public. Résultat marquant&nbsp;: un cycle de collecte ramené d’environ 10 jours à 48 heures pour plus de 400 collaborateurs. J’ai aussi créé Mibeko, un produit juridique en ligne sur le web, iOS et Android.',
     projets: ['mibeko', 'trouve-ton-profil', 'la-grenaille'],
-    masques: [
-      'mibeko-livraison-web',
-      'mibeko-livraison-mobile',
-      'mibeko-tests',
-      'mibeko-ia-agentique',
-      'mibeko-organisation',
-      'mibeko-mesure',
-      'mibeko-ingestion',
-      'mibeko-recherche',
-      'mibeko-assistant',
-      // Power BI n'est pas le sujet de ce profil, et sa place sert à Angular.
-      'ft-decisionnel',
-      'infraone-logiciels-metier',
-      'grenaille-stack',
-      'grenaille-solution',
-      'ttp-solution',
-    ],
-    groupesStack: ['Back-end', 'Front-end', 'Ops & production', 'Qualité & tests'],
+    masques: MASQUES_JAVA,
+    competences: COMPETENCES_JAVA,
     titre: 'CV de Bénaja Bendo-Matondo, développeur fullstack Java / Angular',
-    description: `CV de Bénaja Bendo-Matondo, développeur fullstack confirmé avec 6 ans d’expérience : Java / Spring Boot chez Capgemini, Angular / TypeScript, API REST, OpenShift, Docker.`,
+    description: `CV de Bénaja Bendo-Matondo, développeur fullstack : 5 ans en entreprise, dont 3 chez Capgemini. Java / Spring Boot, Angular / TypeScript, API REST, Docker.`,
     nomImpression: 'CV-Benaja-Bendo-Matondo-Developpeur-Fullstack-Java-Angular',
   },
 ];
@@ -244,7 +212,7 @@ export interface CVResolu {
   profil: ProfilCV;
   experiences: Etape[];
   projets: Projet[];
-  stack: GroupeStack[];
+  competences: { titre: string; technos: Techno[] }[];
   /** La ligne d'en-tête, prête à afficher. */
   ligneEnTete: string;
 }
@@ -311,10 +279,13 @@ export function resoudreProfil(profil: ProfilCV): CVResolu {
     if (!idsProjets.includes(id)) echec(profil, `le projet « ${id} » n'existe pas dans parcours.ts.`);
   }
 
-  const titresGroupes = STACK.map((g) => g.titre);
-  for (const titre of profil.groupesStack ?? []) {
-    if (!titresGroupes.includes(titre)) echec(profil, `le groupe de stack « ${titre} » n'existe pas dans stack.ts.`);
-  }
+  const technosParNom = new Map(STACK.flatMap((g) => g.technos.map((t) => [t.nom, t] as const)));
+  const competences = profil.competences.map((ligne) => ({
+    titre: ligne.titre,
+    technos: ligne.technos.map(
+      (nom) => technosParNom.get(nom) ?? echec(profil, `la compétence « ${nom} » n'existe pas dans stack.ts.`),
+    ),
+  }));
 
   if (/<(?!\/?strong>)/.test(profil.accroche)) {
     echec(profil, 'l’accroche ne peut contenir que des balises <strong>.');
@@ -353,7 +324,7 @@ export function resoudreProfil(profil: ProfilCV): CVResolu {
     profil,
     experiences,
     projets,
-    stack: stackOrdonnee(profil.groupesStack ?? [], cibles),
+    competences,
     ligneEnTete: profil.enTete.map((segment) => segment.join(' / ')).join(' · '),
   };
 }

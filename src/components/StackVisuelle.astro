@@ -17,46 +17,34 @@ import { STACK, stackCompacte, type GroupeStack } from '../lib/stack';
  * `variante` :
  *  - `compacte` (accueil) — seulement les entrées `cle`, pour ne pas transformer
  *    la page d'accueil en album de vignettes ;
- *  - `complete` (CV) — tout, puisque c'est précisément ce qu'on vient y chercher.
+ *  - `complete` — tout.
  *
- * `groupes` sert aux profils de CV (src/lib/cv-profils.ts) : la stack arrive
- * déjà réordonnée. Aucune puce n'est mise en évidence : le surlignage des
- * technos de l'en-tête a été retiré le 24/09/2026, il faisait lire une
- * hiérarchie de compétences là où le CV veut une liste à plat.
+ * Le CV ne passe plus par ce composant depuis le 30/11/2026 : sur une page, il
+ * liste en quelques lignes les compétences choisies par son profil.
  *
  * Une techno qui a une `preuve` (stack.ts) devient un lien vers la page qui
- * la montre au travail, soulignée pour se distinguer des autres. Sur le CV,
- * `liensAbsolus` rend ces liens absolus : un PDF exporté en local garderait
- * sinon des liens vers localhost. `data-techno` sert à `npm test`, qui
- * vérifie que la page visée nomme bien la techno.
+ * la montre au travail, soulignée pour se distinguer des autres. `data-techno`
+ * sert à `npm test`, qui vérifie que la page visée nomme bien la techno.
  */
 interface Props {
   variante?: 'compacte' | 'complete';
-  /** Rendu à plat, sans les légendes de groupe : utilisé par la page CV. */
-  dense?: boolean;
-  /** Groupes déjà ordonnés (profil de CV). Prioritaire sur `variante`. */
-  groupes?: GroupeStack[];
-  /** Liens de preuve en URL absolue : obligatoire sur le CV (export PDF). */
-  liensAbsolus?: boolean;
 }
 
-const { variante = 'complete', dense = false, groupes: fournis, liensAbsolus = false } = Astro.props;
-const lien = (preuve: string) => (liensAbsolus ? new URL(preuve, Astro.site).href : preuve);
-const groupes: GroupeStack[] =
-  fournis ?? (variante === 'compacte' ? stackCompacte() : STACK);
+const { variante = 'complete' } = Astro.props;
+const groupes: GroupeStack[] = variante === 'compacte' ? stackCompacte() : STACK;
 ---
 
-<div class:list={['stack', dense && 'stack-dense']}>
+<div class="stack">
   {
     groupes.map((groupe) => (
       <section class="stack-groupe">
         <h3 class="stack-titre">{groupe.titre}</h3>
-        {!dense && <p class="stack-precision">{groupe.precision}</p>}
+        <p class="stack-precision">{groupe.precision}</p>
         <ul class="stack-puces">
           {groupe.technos.map((techno) => (
             techno.preuve ? (
               <li class="stack-puce stack-puce-lien">
-                <a href={lien(techno.preuve)} data-techno={techno.nom}>
+                <a href={techno.preuve} data-techno={techno.nom}>
                   <IconeTech icone={techno.icone} mono={techno.mono} nom={techno.nom} />
                   <span class="stack-nom">{techno.nom}</span>
                 </a>

@@ -23,6 +23,12 @@ export interface Point {
   /** Identifiant stable, cité par les profils de CV. */
   id: string;
   texte: string;
+  /**
+   * Sous-titre affiché sur le CV quand il change d'un point au suivant : le
+   * client ou le projet d'une même expérience. Les points d'une mission se
+   * suivent dans ce fichier.
+   */
+  mission?: string;
 }
 
 export interface Etape {
@@ -65,32 +71,44 @@ export const EXPERIENCES: Etape[] = [
     points: [
       {
         id: 'ft-refonte',
+        mission: 'France Travail (2024–2026)',
         texte:
-          'Compte France Travail (2024–2026) : refonte de deux applications fragiles en un service Java / Spring Boot unique, déployé sur OpenShift (Kubernetes) et Docker. Cycle de collecte des prévisions ramené d’environ 10 jours à 48 heures pour plus de 400 collaborateurs, avec relances automatisées et imputations consultables en continu.',
+          'Refonte de deux applications instables en un seul service Java / Spring Boot : collecte des prévisions passée d’environ 10 jours à 48 heures pour plus de 400 collaborateurs, avec relances automatiques.',
+      },
+      {
+        id: 'ft-production',
+        mission: 'France Travail (2024–2026)',
+        texte: 'Mise en production sur une machine virtuelle (SSH, Docker).',
       },
       {
         id: 'ft-pilotage',
+        mission: 'France Travail (2024–2026)',
         texte:
           'Un seul outil, pilotable en ligne de commande : relances, envoi de mails et API REST se lancent séparément, ce qui a supprimé les traitements manuels du cycle.',
       },
       {
         id: 'ft-decisionnel',
+        mission: 'France Travail (2024–2026)',
         texte:
-          'Conception de A à Z des tableaux de bord Power BI (Power Query / M, Power Automate) utilisés au quotidien par les engagement managers : prévisions consolidées, relances, suivi d’activité et de facturation.',
+          'Tableaux de bord Power BI (Power Query / M, Power Automate) conçus de A à Z, utilisés chaque jour par les managers.',
       },
+      // Kafka, Mockito et le front de l'aviation : précisés par Bénaja le
+      // 26/10/2026, publiés le 30/11/2026.
       {
         id: 'aife-microservices',
+        mission: 'AIFE, finances publiques (2024)',
         texte:
-          'AIFE, finances publiques (2023–2024) : développement de microservices Java / Spring Boot (API REST, SQL, tests unitaires JUnit) dans une équipe backend de 10 personnes, avec la méthode agile SAFe : PI planning, estimations, revues de code, démonstrations client.',
+          'Microservices Java / Spring Boot (API REST, SQL, Kafka), tests JUnit et Mockito, dans une équipe backend de 10 personnes organisée en SAFe.',
       },
       {
         id: 'aviation-ia-aws',
+        mission: 'Aviation (2023)',
         texte:
-          'Aviation, projet agile en équipe de 8 : conception d’un outil de traitement de gros volumes de documents PDF avec recherche assistée par IA, sur AWS (Python, Lambda, S3, PostgreSQL).',
+          'Outil de recherche par IA dans de gros volumes de PDF : front React / TypeScript, back AWS (Python, Lambda, S3, PostgreSQL), équipe de 8.',
       },
     ],
-    // La page AIFE couvre aussi le projet aviation (même période, même
-    // client Capgemini) : deux liens suffisent pour les cinq points.
+    // La page AIFE couvre aussi le projet aviation, mené juste avant (fin
+    // 2023) : deux liens suffisent pour tous les points.
     liens: [
       { label: 'Réalisation France Travail', url: 'https://benaja-bendo.fr/realisations/france-travail-collecte' },
       { label: 'Réalisation AIFE', url: 'https://benaja-bendo.fr/realisations/aife-microservices' },
@@ -110,12 +128,7 @@ export const EXPERIENCES: Etape[] = [
       {
         id: 'kabim-parseur',
         texte:
-          'Parseur de CV en Node.js et Laravel, avec son API REST : lire un CV automatiquement (OCR) et en extraire les informations utiles. Beaucoup de R&D, avant l’arrivée des IA génératives.',
-      },
-      {
-        id: 'kabim-relation-client',
-        texte:
-          'Relation client directe : recueil du besoin, cahiers des charges, animation des réunions.',
+          'Lecture automatique de CV (OCR) et API REST en Node.js et Laravel. Recueil du besoin et réunions avec les clients.',
       },
     ],
     // Une seule rangée pour les deux expériences au Congo : elles mènent à la
@@ -143,12 +156,12 @@ export const EXPERIENCES: Etape[] = [
       {
         id: 'infraone-infrachecking',
         texte:
-          'InfraChecking : une application mobile pour que les sous-traitants de Total E&P Congo badgent leurs arrivées et leurs départs plus simplement (back-end .NET et Laravel).',
+          'Application mobile de pointage pour les sous-traitants de Total E&P Congo (.NET, Laravel).',
       },
       {
         id: 'infraone-nyota',
         texte:
-          'Nyota IT : projet d’appli de commande de repas, un peu comme Uber Eats (Xamarin, Laravel, .NET, Angular).',
+          'Projet d’application de commande de repas (Angular, Xamarin, .NET, Laravel).',
       },
     ],
   },
@@ -169,7 +182,7 @@ export const PROJETS: Projet[] = [
   {
     id: 'mibeko',
     quand: 'Depuis déc. 2025',
-    quoi: 'Mibeko : un SaaS juridique (LegalTech) que j’ai créé, de l’idée à la production',
+    quoi: 'Mibeko, créateur et responsable technique',
     ou: 'Applications iOS et Android publiées · six dépôts publics',
     liens: [
       { label: 'mibeko.fr', url: 'https://mibeko.fr' },
@@ -184,7 +197,12 @@ export const PROJETS: Projet[] = [
       {
         id: 'mibeko-assistant',
         texte:
-          'Un assistant qui répond aux questions de droit congolais et OHADA posées avec ses propres mots, en citant l’article exact d’où vient chaque réponse.',
+          'Assistant juridique qui cite ses sources : plus de 1 000 textes et 15 000 articles de droit, applications iOS et Android publiées.',
+      },
+      {
+        id: 'mibeko-technique',
+        texte:
+          'Laravel, PostgreSQL, Python / FastAPI, React, Kotlin. Tests et mise en ligne automatiques (GitHub Actions, Docker, Ansible).',
       },
       {
         id: 'mibeko-stack',
@@ -246,13 +264,17 @@ export const PROJETS: Projet[] = [
     // (tests, image Docker, VPS), premier déploiement en novembre 2025.
     id: 'la-grenaille',
     quand: 'Depuis nov. 2025',
-    quoi: 'La Grenaille : le site et l’espace pro d’une fonderie de bijoux',
+    quoi: 'La Grenaille, fonderie de bijoux',
     ou: 'Réalisé en direct avec le fondeur · en production',
     liens: [
       { label: 'lagrenaille.fr', url: 'https://lagrenaille.fr' },
       { label: 'Réalisation', url: 'https://benaja-bendo.fr/realisations/la-grenaille' },
     ],
     points: [
+      {
+        id: 'grenaille-resume',
+        texte: 'Site et espace professionnel (React, NestJS, PostgreSQL), en direct avec le fondeur.',
+      },
       {
         id: 'grenaille-solution',
         texte:
@@ -273,7 +295,7 @@ export const PROJETS: Projet[] = [
   {
     id: 'trouve-ton-profil',
     quand: 'Depuis janv. 2025',
-    quoi: 'Trouve Ton Profil : trouver le bon professionnel près de chez soi, au Congo',
+    quoi: 'Trouve Ton Profil',
     ou: 'Collaborateur technique, développeur fullstack · fondateur et lead dev : Styve Lioumba',
     liens: [{ label: 'trouve-ton-profil.com', url: 'https://trouve-ton-profil.com' }],
     points: [
@@ -288,7 +310,7 @@ export const PROJETS: Projet[] = [
       {
         id: 'ttp-contribution',
         texte:
-          'Développement en Angular / TypeScript ; le fondateur pilote le produit et l’architecture.',
+          'Développement Angular / TypeScript d’une plateforme pour trouver un professionnel au Congo, avec son fondateur et lead dev.',
       },
     ],
   },

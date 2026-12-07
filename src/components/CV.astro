@@ -1,6 +1,5 @@
 ---
-import StackVisuelle from './StackVisuelle.astro';
-import { CONTACT, DISPONIBILITE, FORMATION, LANGUES, type Etape } from '../lib/parcours';
+import { CONTACT, DISPONIBILITE, FORMATION, LANGUES, type Etape, type Point } from '../lib/parcours';
 import type { CVResolu } from '../lib/cv-profils';
 
 /**
@@ -22,7 +21,9 @@ import type { CVResolu } from '../lib/cv-profils';
  *
  * L'export tient dans la feuille de style : `@page` en A4, en-tête, pied,
  * navigation et bascule de thème retirés à l'impression, thème clair forcé,
- * ombres supprimées, coupures de page contrôlées.
+ * ombres supprimées. Depuis le 30/11/2026, chaque version tient sur UNE page
+ * (`npm run cv:pdf` le vérifie) : compétences en quelques lignes juste sous
+ * l'accroche, missions groupées par client, dates à droite de l'intitulé.
  *
  * Le déclencheur, lui, est un bouton — et c'est un revirement assumé. La
  * première version ne donnait que l'indication clavier Cmd/Ctrl + P, au motif
@@ -49,6 +50,17 @@ interface Props {
 const { cv } = Astro.props;
 const { profil } = cv;
 const site = new URL('/', Astro.site).href;
+
+/** Les points qui se suivent avec la même mission forment un groupe titré. */
+function parMission(points: Point[]): { mission?: string; points: Point[] }[] {
+  const groupes: { mission?: string; points: Point[] }[] = [];
+  for (const point of points) {
+    const dernier = groupes.at(-1);
+    if (dernier && dernier.mission === point.mission) dernier.points.push(point);
+    else groupes.push({ mission: point.mission, points: [point] });
+  }
+  return groupes;
+}
 ---
 
 <article class="cv container" data-nom-impression={profil.nomImpression}>
@@ -59,7 +71,7 @@ const site = new URL('/', Astro.site).href;
       <p class="cv-role">{profil.role}</p>
       <p class="cv-stack-cle">{cv.ligneEnTete}</p>
       <p class="cv-situation">
-        {DISPONIBILITE.mobilite} · 6 ans d’expérience · {DISPONIBILITE.texte}
+        <strong>{DISPONIBILITE.texte}</strong> · {DISPONIBILITE.mobilite}
       </p>
     </div>
 
@@ -98,6 +110,36 @@ const site = new URL('/', Astro.site).href;
     <p set:html={profil.accroche} />
   </section>
 
+  <section class="cv-section">
+    <h2>Compétences</h2>
+    <dl class="cv-competences">
+      {
+        cv.competences.map((ligne) => (
+          <div class="cv-competence">
+            <dt>{ligne.titre}</dt>
+            <dd>
+              {ligne.technos.map((techno, i) => (
+                <Fragment>
+                  {i > 0 && ', '}
+                  {techno.preuve ? (
+                    <a href={new URL(techno.preuve, Astro.site).href} data-techno={techno.nom}>{techno.nom}</a>
+                  ) : (
+                    <span>{techno.nom}</span>
+                  )}
+                </Fragment>
+              ))}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    {/* Imprimée aussi : sur le PDF, c'est la seule indication que les noms
+        soulignés sont cliquables. */}
+    <p class="cv-stack-legende">
+      Les compétences soulignées mènent à un projet sur {CONTACT.site}.
+    </p>
+  </section>
+
   {/* Deux sections dont l'ordre dépend du profil : un profil peut faire passer
       ses projets avant l'expérience salariée quand ce sont eux qui prouvent
       ce qu'il met en avant. `order` CSS aurait menti aux lecteurs d'écran et
@@ -125,20 +167,23 @@ const site = new URL('/', Astro.site).href;
                       ))}
                     </ul>
                   )}
-                  {etape.points && etape.points.length > 0 && (
-                    <ul class="cv-points">
-                      {etape.points.map((point) => (
-                        <li>{point.texte}</li>
-                      ))}
-                    </ul>
-                  )}
+                  {parMission(etape.points ?? []).map((groupe) => (
+                    <Fragment>
+                      {groupe.mission && <p class="cv-mission">{groupe.mission}</p>}
+                      <ul class="cv-points">
+                        {groupe.points.map((point) => (
+                          <li>{point.texte}</li>
+                        ))}
+                      </ul>
+                    </Fragment>
+                  ))}
                 </div>
               </li>
             ))}
           </ol>
         </section>
       ) : (
-        <section class="cv-section">
+        <section class="cv-section cv-projets">
           <h2>Projets en production</h2>
           <ol class="cv-liste">
             {cv.projets.map((projet) => (
@@ -174,17 +219,7 @@ const site = new URL('/', Astro.site).href;
     )
   }
 
-  <section class="cv-section cv-section-stack">
-    <h2>Compétences techniques</h2>
-    {/* Imprimée aussi : sur le PDF, c'est la seule indication que les
-        puces soulignées sont cliquables. */}
-    <p class="cv-stack-legende">
-      Les compétences soulignées mènent à un projet sur {CONTACT.site}.
-    </p>
-    <StackVisuelle groupes={cv.stack} dense liensAbsolus />
-  </section>
-
-  <section class="cv-section">
+  <section class="cv-section cv-formation">
     <h2>Formation</h2>
     <ol class="cv-liste">
       {

@@ -22,7 +22,7 @@ stack:
   ]
 domaines: ["Produit", "IA & recherche", "Mobile", "Infra"]
 chiffres:
-  - { valeur: "17 000+", label: "articles de loi, chacun avec sa source" }
+  - { valeur: "15 000+", label: "articles de loi, chacun avec sa source" }
   - { valeur: "6 mois", label: "de l’idée à la mise en ligne" }
   - { valeur: "2 stores", label: "App Store et Google Play" }
   - { valeur: "6", label: "dépôts de code public" }
@@ -95,7 +95,7 @@ leurs besoins.
 ## Le fonds
 
 Mibeko rassemble aujourd’hui plus de 1 000 textes officiels (codes, lois,
-décrets, actes uniformes), soit plus de 17 000 articles. Chaque article a sa
+décrets, actes uniformes), soit plus de 15 000 articles. Chaque article a sa
 propre adresse et sa source : le Secrétariat général du Gouvernement (sgg.cg)
 ou l’OHADA (ohada.org). Quand on pose une question, on arrive directement sur
 l’article qui répond, pas sur un document entier à relire.

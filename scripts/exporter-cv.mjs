@@ -16,7 +16,12 @@
  * date, l'URL et la pagination du navigateur). Chemin de Chrome surchargeable
  * par la variable CHROME_PATH.
  *
- * Contrôle au passage : chaque version doit tenir en deux pages A4. Au-delà,
+ * Le téléphone n'est ni sur le site ni dans le dépôt (public) : il est ajouté
+ * ici seulement, dans le PDF, à partir de la variable CV_TELEPHONE ou d'une
+ * ligne `CV_TELEPHONE=0X XX XX XX XX` dans `.env.local` (ignoré par git). Les
+ * fichiers de dist/ ne sont jamais modifiés.
+ *
+ * Contrôle au passage : chaque version doit tenir sur une page A4. Au-delà,
  * le script le signale et sort en erreur — le fichier est tout de même écrit.
  */
 import { spawn } from 'node:child_process';
@@ -29,7 +34,7 @@ import { fileURLToPath } from 'node:url';
 const racine = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(racine, 'dist');
 const sortie = join(racine, 'output', 'pdf');
-const PAGES_MAX = 2;
+const PAGES_MAX = 1;
 
 if (!existsSync(join(dist, 'cv', 'index.html'))) {
   console.error('dist/cv/index.html introuvable : lancer `npm run build` d’abord (ou `npm run cv:pdf`, qui le fait).');
@@ -48,6 +53,25 @@ if (!chrome) {
   console.error('Chrome introuvable. Indiquer son chemin : CHROME_PATH=/chemin/vers/chrome npm run cv:pdf');
   process.exit(1);
 }
+
+/* Téléphone : lu sur la machine, injecté dans la page servie à Chrome. */
+const envLocal = join(racine, '.env.local');
+const telephone = (
+  process.env.CV_TELEPHONE ??
+  (existsSync(envLocal) ? readFileSync(envLocal, 'utf8').match(/^CV_TELEPHONE=["']?([^"'\r\n]+)/m)?.[1] : undefined)
+)?.trim();
+if (telephone && !/^0\d(?: ?\d{2}){4}$/.test(telephone)) {
+  console.error('CV_TELEPHONE attendu au format « 0X XX XX XX XX ».');
+  process.exit(1);
+}
+const avecTelephone = (html) => {
+  if (!telephone) return html;
+  const international = `+33${telephone.replace(/\D/g, '').slice(1)}`;
+  const ligne = `<li><span class="etiq">Tél.</span> <a href="tel:${international}">${telephone}</a></li>`;
+  const sortieHtml = html.replace(/<ul class="cv-contacts"[^>]*>/, (ouverture) => `${ouverture}${ligne}`);
+  if (sortieHtml === html) throw new Error('Liste de contacts introuvable : le téléphone n’a pas pu être ajouté.');
+  return sortieHtml;
+};
 
 /* Serveur statique minimal sur dist/, avec les URL propres de firebase.json. */
 const types = {
@@ -70,7 +94,8 @@ const serveur = createServer((requete, reponse) => {
     return;
   }
   reponse.writeHead(200, { 'Content-Type': types[extname(fichier)] ?? 'application/octet-stream' });
-  reponse.end(readFileSync(fichier));
+  const estCV = fichier.startsWith(join(dist, 'cv')) && fichier.endsWith('.html');
+  reponse.end(estCV ? avecTelephone(readFileSync(fichier, 'utf8')) : readFileSync(fichier));
 });
 await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
 const origine = `http://127.0.0.1:${serveur.address().port}`;
@@ -134,6 +159,7 @@ const imprimer = (url, fichier) =>
   });
 
 mkdirSync(sortie, { recursive: true });
+if (!telephone) console.warn('! PDF sans téléphone : définir CV_TELEPHONE dans .env.local.\n');
 let trop = 0;
 try {
   for (const page of pagesCV) {
@@ -155,6 +181,6 @@ try {
 }
 
 if (trop > 0) {
-  console.error(`\n${trop} version(s) dépassent ${PAGES_MAX} pages : masquer un point dans src/lib/cv-profils.ts.`);
+  console.error(`\n${trop} version(s) dépassent ${PAGES_MAX} page : masquer un point dans src/lib/cv-profils.ts.`);
   process.exit(1);
 }

@@ -26,7 +26,7 @@
  * taxonomie (/realisations/tech/…) quand plusieurs réalisations l'utilisent.
  *
  * Sans preuve à ce jour (24/09/2026) : Hibernate / JPA, Vue,
- * React Native, MongoDB, Firebase, TDD, Git, Maven, Gradle, Kafka, Scrum,
+ * React Native, MongoDB, Firebase, TDD, Git, Maven, Gradle, Scrum,
  * RGPD. Chacune attend une page qui la montre, ou son retrait de la
  * liste. (Sortis le même jour : RAG, MCP, Pest, Vitest, pytest, tests
  * d'intégration, Linux et Umami avec l'étude Mibeko ; C# / .NET et Flutter
@@ -62,6 +62,7 @@ export const STACK: GroupeStack[] = [
       { nom: 'Spring Boot', icone: 'spring-boot', cle: true, preuve: '/realisations/tech/spring-boot' },
       { nom: 'Hibernate / JPA', mono: 'JPA' },
       { nom: 'API REST', mono: 'API', preuve: '/realisations/aife-microservices#ce-que-jai-fait' },
+      { nom: 'Microservices', mono: 'MS', preuve: '/realisations/aife-microservices#ce-que-jai-fait' },
       { nom: 'Laravel / PHP', icone: 'laravel', cle: true, preuve: '/realisations/mibeko#la-construction' },
       { nom: 'Python', icone: 'python', cle: true, preuve: '/realisations/tech/python' },
       { nom: 'FastAPI', icone: 'fastapi', preuve: '/realisations/mibeko#la-construction' },
@@ -129,6 +130,7 @@ export const STACK: GroupeStack[] = [
     precision: 'Des tests automatiques et des revues de code, en mission comme sur mes projets.',
     technos: [
       { nom: 'JUnit', mono: 'JUT', preuve: '/realisations/aife-microservices#ce-que-jai-fait' },
+      { nom: 'Mockito', mono: 'MKT', preuve: '/realisations/aife-microservices#ce-que-jai-fait' },
       // 189 tests sur l'API de La Grenaille, comptés le 24/09/2026.
       { nom: 'Jest', mono: 'JST', preuve: '/realisations/la-grenaille' },
       // Les trois suites de Mibeko, lisibles dans ses dépôts publics.
@@ -150,12 +152,13 @@ export const STACK: GroupeStack[] = [
       { nom: 'Gradle', icone: 'gradle' },
       { nom: 'Ansible', icone: 'ansible', cle: true, preuve: '/realisations/mibeko#la-production' },
       { nom: 'GitHub Actions', icone: 'github-actions', cle: true, preuve: '/realisations/tech/github-actions' },
-      // OpenShift est une distribution de Kubernetes : c'est là, chez France
-      // Travail, que se trouve l'usage réel. « Kubernetes / Helm » a été retiré
-      // le 24/09/2026 : aucune preuve sur le site, et Helm n'était pas manipulé
-      // personnellement. À rouvrir quand le cluster Raspberry Pi sera documenté.
-      { nom: 'OpenShift (Kubernetes)', icone: 'openshift', preuve: '/realisations/france-travail-collecte#ce-que-jai-fait' },
-      { nom: 'Kafka', mono: 'KFK' },
+      // OpenShift (Kubernetes) retiré le 30/11/2026 : la mise en production
+      // chez France Travail s'est faite sur une machine virtuelle. « Kubernetes
+      // / Helm » avait déjà été retiré le 24/09/2026. À rouvrir quand le
+      // cluster Raspberry Pi sera documenté.
+      { nom: 'Kafka', mono: 'KFK', preuve: '/realisations/aife-microservices#ce-que-jai-fait' },
+      { nom: 'Jenkins', mono: 'JEN', preuve: '/realisations/aife-microservices#ce-que-jai-fait' },
+      { nom: 'GitLab', mono: 'GLB', preuve: '/realisations/aife-microservices#ce-que-jai-fait' },
       { nom: 'Traefik', icone: 'traefik', preuve: '/realisations/mibeko#la-production' },
       { nom: 'Linux', icone: 'linux', preuve: '/realisations/mibeko#la-production' },
       // Auto-hébergé par un rôle Ansible de vps_infra, actif sur mibeko.fr.
@@ -186,33 +189,4 @@ export function stackCompacte(): GroupeStack[] {
 /** Tous les noms de technos, pour valider ce que citent les profils de CV. */
 export function nomsTechnos(): Set<string> {
   return new Set(STACK.flatMap((groupe) => groupe.technos.map((t) => t.nom)));
-}
-
-/**
- * La stack complète, réordonnée pour un profil de CV (src/lib/cv-profils.ts).
- *
- * Rien n'est retiré — un profil hiérarchise, il ne cache pas une compétence :
- *  - les groupes cités par `ordreGroupes` passent en tête, dans cet ordre ;
- *    les autres suivent dans leur ordre naturel ;
- *  - dans chaque groupe, les technos `cibles` passent en tête, dans l'ordre
- *    où le profil les cite ; les autres gardent leur ordre.
- *
- * La validation des noms est faite en amont, par `resoudreProfil()`.
- */
-export function stackOrdonnee(ordreGroupes: readonly string[], cibles: readonly string[]): GroupeStack[] {
-  const rangGroupe = (titre: string) => {
-    const i = ordreGroupes.indexOf(titre);
-    return i === -1 ? ordreGroupes.length : i;
-  };
-  const rangTechno = (nom: string) => {
-    const i = cibles.indexOf(nom);
-    return i === -1 ? cibles.length : i;
-  };
-  // `sort` est stable : à rang égal, l'ordre naturel de STACK est conservé.
-  return [...STACK]
-    .sort((a, b) => rangGroupe(a.titre) - rangGroupe(b.titre))
-    .map((groupe) => ({
-      ...groupe,
-      technos: [...groupe.technos].sort((a, b) => rangTechno(a.nom) - rangTechno(b.nom)),
-    }));
 }

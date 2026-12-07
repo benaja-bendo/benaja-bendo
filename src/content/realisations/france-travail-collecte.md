@@ -10,7 +10,6 @@ stack:
     "Java",
     "Spring Boot",
     "PostgreSQL",
-    "OpenShift",
     "Docker",
     "Power BI",
   ]
@@ -24,9 +23,9 @@ enseignement: "Pour les utilisateurs, le vrai changement, c’est de ne plus avo
 confidentiel: true
 # Fusion du 30/09/2026 avec l'ancienne étude (/etudes/france-travail, redirigée
 # ici). Le titre « Ce que j'ai fait » ne doit pas changer : son ancre est citée
-# par stack.ts (Power BI, OpenShift) et par les CV déjà envoyés.
+# par stack.ts (Power BI) et par les CV déjà envoyés.
 ordre: 1
-maj: 2026-09-30
+maj: 2026-11-30
 ---
 
 ## Le contexte
@@ -39,7 +38,7 @@ la main. Un cycle, qui concernait plus de 400 collaborateurs, prenait environ
 ## Ce que j’ai fait
 
 J’ai refondu ces deux applications en **un seul service Java / Spring Boot**,
-déployé sur OpenShift (Kubernetes) et Docker. Il envoie les mails en masse,
+mis en production sur une machine virtuelle, par SSH, avec Docker. Il envoie les mails en masse,
 lit les réponses et en extrait les informations automatiquement, puis les
 range dans PostgreSQL. On peut lancer séparément, en ligne de commande, les
 relances, l’envoi des mails et l’API REST.

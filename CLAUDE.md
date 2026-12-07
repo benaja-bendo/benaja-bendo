@@ -16,7 +16,7 @@ npm run build    # build statique -> dist/
 npm run preview  # sert dist/ (à privilégier pour vérifier : le dev inline des styles)
 npm run check    # astro check (types)
 npm test         # régressions des scripts + invariants de dist/ (après build)
-npm run cv:pdf   # build + un PDF par version du CV dans output/pdf/ (Chrome local, 2 pages max)
+npm run cv:pdf   # build + un PDF par version du CV dans output/pdf/ (Chrome local, 1 page chacun)
 ```
 
 ## Avant de coder : lire le bon document

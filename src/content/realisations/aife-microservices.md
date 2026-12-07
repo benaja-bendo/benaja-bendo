@@ -1,11 +1,11 @@
 ---
 nom: "Microservices pour les finances publiques (AIFE)"
-resume: "Chez Capgemini, des microservices Java / Spring Boot dans une équipe backend de 10 personnes, puis un outil qui traite de gros volumes de PDF, avec une recherche par IA sur AWS."
+resume: "Chez Capgemini, des microservices Java / Spring Boot dans une équipe backend de 10 personnes. Juste avant, un outil qui traite de gros volumes de PDF, avec une recherche par IA sur AWS."
 statut: "termine"
 periode: "2023 – 2024"
 role: "Développeur backend dans une équipe de 10, en lien avec d’autres équipes et un partenaire externe"
 type: "entreprise"
-stack: ["Java", "Spring Boot", "PostgreSQL", "JUnit", "Python", "AWS"]
+stack: ["Java", "Spring Boot", "PostgreSQL", "Kafka", "JUnit", "Python", "AWS"]
 domaines: ["Back-end", "Cloud"]
 chiffres:
   - { valeur: "10", label: "développeurs dans l’équipe backend" }
@@ -17,7 +17,7 @@ confidentiel: true
 # stack.ts (API REST, SQL, JUnit, AWS, revues de code, PI planning) et par les
 # CV déjà envoyés.
 ordre: 2
-maj: 2026-09-30
+maj: 2026-11-30
 ---
 
 ## Le contexte
@@ -29,12 +29,16 @@ pensée pour faire travailler beaucoup d’équipes ensemble.
 
 ## Ce que j’ai fait
 
-J’ai développé des **microservices Java / Spring Boot** : API REST, SQL, tests
-unitaires JUnit. J’ai aussi pris part à la vie de l’équipe : PI planning,
+J’ai développé des **microservices Java / Spring Boot** : API REST, SQL, et
+échanges entre services avec Kafka (une file de messages). Je les ai couverts de
+tests unitaires (une fonction seule) et d’intégration (plusieurs briques
+ensemble), avec JUnit et Mockito. J’ai aussi pris part à la vie de l’équipe : PI planning,
 estimations, revues de code et démonstrations au client.
 
-Ensuite, j’ai rejoint un projet dans l’aviation, dans une équipe agile de 8.
-Nous avons conçu un outil qui traite de gros volumes de documents PDF, avec
-une recherche assistée par IA, sur **AWS** (Python, Lambda, S3, PostgreSQL).
+Juste avant, fin 2023, j’ai travaillé sur un projet dans l’aviation, dans une
+équipe agile de 8. Nous avons conçu un outil qui traite de gros volumes de
+documents PDF, avec une recherche assistée par IA : une interface en React /
+TypeScript et un back-end sur **AWS** (Python, Lambda, S3, PostgreSQL). À
+chaque envoi de code sur GitLab, Jenkins lançait les contrôles automatiques.
 Tickets, pair programming et revues de pull requests faisaient partie du
 quotidien.
